@@ -1,15 +1,21 @@
 import mysql from 'mysql2/promise'
 
-let connection;
+let connectionPromise;
 
 export const connectToDatabase = async () => {
-    if(!connection) {
-        connection = await mysql.createConnection({
-            host:process.env.DB_HOST,
-            user:process.env.DB_USER,
-            password:process.env.DB_PASSWORD,
-            database:process.env.DB_NAME,
+    if(!connectionPromise) {
+        const { DB_HOST, DB_USER,DB_PASSWORD,DB_NAME} = process.env
+        if (!DB_HOST || !DB_USER || !DB_NAME)
+            throw new Error('Database configuration is incomplete')
+        connectionPromise = mysql.createConnection({
+            host: DB_HOST,
+            user: DB_USER,
+            password: DB_PASSWORD || '',
+            database: DB_NAME,
+        }).catch((error)=>{
+            connectionPromise = undefined
+            throw error
         })
     }
-    return connection
+    return connectionPromise
 }

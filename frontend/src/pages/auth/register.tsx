@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import { useEffect } from 'react';
 import axios from "axios";
 
-import { useNavigate } from 'react-router-dom';
 import liff from '@line/liff';
 import { FaLine } from "react-icons/fa";
 import { FaGoogle } from "react-icons/fa";
+
+import { useNavigate } from 'react-router-dom';
+import { registerUser } from "../../services/authservice";
 
 
 
@@ -16,8 +18,9 @@ export default function Register() {
         lastname: '',
         email: '',
         password: '',
-        confirmpassword:'' 
+        confirmpassword:'' ,
     })
+    const [errorMessage, setErrorMessage] = useState('')
 
     const handleChanges = (e: React.ChangeEvent<HTMLInputElement>) => {
             setValues({ ...values, [e.target.name]: e.target.value})
@@ -25,17 +28,34 @@ export default function Register() {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) =>{
         e.preventDefault();
-        try{
+        setErrorMessage('')
+        if (values.password !== values.confirmpassword) {  
+            setErrorMessage('รหัสไม่ตรงกันกรุณาลองอีกครั้ง')
+            return
+        }
 
-           const response = await axios.post('http://localhost:3000/auth/register', values)
-           console.log(response)
+        try{
+            await registerUser({
+                firstname:values.firstname,
+                lastname:values.lastname,
+                email:values.email,
+                password:values.password,
+            })
+            alert("สมัครสมาชิกสำเร็จ")
+            navigate('/auth/login')
         }catch(err) {
-            console.log(err)
+            if (axios.isAxiosError<{ message?: string}>(err)) {
+                setErrorMessage(err.response?.data?.message || 'สมัครสมาชิกไม่สำเร็จ กรุณาลองอีกครั้ง')
+            }else{
+                console.log(err)
+                setErrorMessage('เกิดข้อผิดพลาด กรุณาลองอีกครั้ง')
+            }
         }
     }
     
 
     const navigate = useNavigate()
+
     useEffect(()=>{
         liff.init({liffId:'2013127574-bhOWanTg'})
     },[])
@@ -57,31 +77,36 @@ export default function Register() {
                 <div className="grid gap-2">
 
                 <label htmlFor="firstname">ชื่อ:</label>
-                <input type="text" name="firstname" id="firstname" value={values.firstname} onChange={handleChanges}
+                <input type="text" name="firstname" id="firstname" required
+                 value={values.firstname} onChange={handleChanges}
                 className="mt-1 block w-full rounded-md border border-gray-300 px-2 p-2"
                 placeholder=" ชื่อ"/>
 
                 <label htmlFor="lastname">นามสกุล:</label>
-                <input type="text" name="lastname" id="lastname" value={values.lastname} onChange={handleChanges}
+                <input type="text" name="lastname" id="lastname" required
+                value={values.lastname} onChange={handleChanges}
                 className="mt-1 block w-full rounded-md border border-gray-300 px-2 p-2"
                 placeholder="นามสกุล"/>
                 
                 <label htmlFor="email">อีเมล:</label>
-                <input type="email" name="email" id="email" value={values.email} onChange={handleChanges}
+                <input type="email" name="email" id="email" required
+                value={values.email} onChange={handleChanges}
                 className="mt-1 block w-full rounded-md border border-gray-300 px-2 p-2"
                 placeholder="Enter Email"/>
 
                 <label htmlFor="password">รหัสผ่าน:</label>
-                <input type="password" name="password" id="password" autoComplete="new-password"
+                <input type="password" name="password" id="password" autoComplete="new-password" required
                 value={values.password} onChange={handleChanges}
                 className="mt-1 block w-full rounded-md border border-gray-300 px-2 p-2"
                 placeholder="Enter Password"/>
 
                 <label htmlFor="confirmpassword">ยืนยันรหัสผ่าน:</label>
-                <input type="password" name="confirmpassword" id="confirmpassword" autoComplete="new-password"
-                value={values.confirmpassword} onChange={handleChanges}
+                <input type="password" name="confirmpassword" id="confirmpassword" autoComplete="new-password" 
+                value={values.confirmpassword} onChange={handleChanges} required
                 className="mt-1 block w-full rounded-md border border-gray-300 px-2 p-2 mb-2"
                 placeholder="Enter Confirm password"/>
+
+                {errorMessage && <p role="alert" className="text-red-600">{errorMessage}</p>}
 
                 <button type="submit" name="submit"
                 className="bg-[#6D28D9] hover:bg-[#a185ce] text-white font-bold py-2 px-4 rounded-2xl">

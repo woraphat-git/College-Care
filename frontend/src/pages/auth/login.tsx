@@ -20,6 +20,8 @@ export default function Login() {
     const handleLoginLiff = ()=> {
         try {
             liff.login()
+            navigate("/auth/login")
+
 
         }catch(err){
             console.log(err)
@@ -53,9 +55,11 @@ export default function Login() {
                 <button type="submit" className="bg-[#6D28D9] hover:bg-[#a185ce] text-white font-bold py-2 px-4 rounded-2xl">
                     เข้าสู่ระบบ
                 </button>
+                <p className='text-center'>ยังไม่มีบัญชีผู้ใช้? <Link to="/auth/register" className="underline text-blue-600">สมัครสมาชิก</Link></p>
+
                 <div className="relative flex py-5 items-center">
                 <div className="flex-grow border-t border-gray-300"></div>
-                <span className="flex-shrink mx-4 text-gray-500 text-sm">Or sign up with </span>
+                <span className="flex-shrink mx-4 text-gray-500 text-sm">Or sign in with </span>
                 <div className="flex-grow border-t border-gray-300"></div>
                 </div>
                 {/* <span className='flex justify-center'>
@@ -88,7 +92,6 @@ export default function Login() {
 
                 </div>
                 
-                <p className='text-center'>ยังไม่มีบัญชีผู้ใช้? <Link to="/auth/register" className="underline text-blue-600">สมัครสมาชิก</Link></p>
                 </div>
             </form>
         </>

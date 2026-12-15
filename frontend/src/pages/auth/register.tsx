@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom';
 import { useEffect } from 'react';
 import axios from "axios";
 
+///line and google
 import liff from '@line/liff';
 import { FaLine } from "react-icons/fa";
 import { FaGoogle } from "react-icons/fa";
+
 
 import { useNavigate } from 'react-router-dom';
 import { registerUser } from "../../services/authservice";
@@ -32,7 +34,7 @@ export default function Register() {
         if (values.password !== values.confirmpassword) {  
             setErrorMessage('รหัสไม่ตรงกันกรุณาลองอีกครั้ง')
             return
-        }
+        }   
 
         try{
             await registerUser({

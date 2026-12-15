@@ -12,3 +12,12 @@ export interface RegisterInput {
 
 export const registerUser = (input: RegisterInput) =>
     axios.post(`${APP_URL}/auth/register`,input);
+
+
+export interface loginInput {
+    email:string;
+    password:string;
+}
+
+export const loginUser = (input: loginInput) =>
+    axios.post(`${APP_URL}/auth/login`,input);

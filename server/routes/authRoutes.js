@@ -1,13 +1,13 @@
-import express from 'express'
+import express, { json } from 'express'
 import { connectToDatabase  } from '../lib/db.js'
 import bcrypt from 'bcrypt'
-
+import jwt from 'jsonwebtoken'
 
 const router = express.Router()
 
 
 ////                    register
-router.post('/auth/register', async (req, res) => {
+router.post('/register', async (req, res) => {
     const {firstname,lastname,email,password} = req.body ?? {}
     if (![firstname, lastname, email,password].every(
         (value) => typeof value === 'string' && value.trim().length > 0
@@ -39,32 +39,53 @@ router.post('/auth/register', async (req, res) => {
 
 /////                   login
 
-router.post('/auth/login', async (req, res) => {
-    const {email,password} = req.body ?? {}
-    const normalizedEmail = email.trim().toLowerCase()
+router.post('/login', async (req, res) => {
+   const {email, password} = req.body ?? {} 
+   if (!email || !password) {
+    return res.status(400).json({message:'กรุณากรอกอีเมลและรหัสผ่าน'})
+   }
 
-    try{
-        const db = await connectToDatabase()
-        const [rows] = await db.query('SELECT * FROM users WHERE email = ? LIMIT 1 ',[normalizedEmail])
-        if (rows.length > 0 ) {
-            return res.status(409).json({message : "user already existed"})
-            if (req.body.password == req.body.hashPassword) {
-                return  res.status(201).json({message: "successfully"})
+   const normalizedEmail = email.trim().toLowerCase()
+   try {
+
+    const db = await connectToDatabase()
+    const [rows] = await db.query(
+        "SELECT id, firstname, lastname, email, password FROM users WHERE email =? LIMIT [normalizedEmail]")
+     
+        if (rows.length === 0) {
+            return res.status(404).json({message: "ไม่พบบัญชีนี้"})
+        }
+
+        const user = rows[0];
+
+        const isPasswordValid = await bcrypt.compare(password,user.password)
+
+        if (!isPasswordValid) {
+            return res.status(401).json({message: "รหัสผ่านไม่ถูกต้อง"})
+        }
+
+        const token = jwt.sign(
+            {
+                id: user.id,email:user.email
+            },
+            process.env.JWT_SECRET || "Your_secret_key",
+            { expiresIn: '1d'}
+        )
+        return res.status(200).json({
+            message: "เข้าสู่ระบบสำเร็จ",
+            token: token,
+            user:{
+                id:user.id,
+                firstname:user.firstname,
+                lastname:user.lastname,
+                email:user.email,
             }
-        }
 
-        const hashPassword = await bcrypt.hash(password, 10)
-
-        await db.query("INSERT INTO users (firstname,lastname,email,password) VALUES(?,?,?,?)",
-                        [firstname.trim(), lastname.trim(), normalizedEmail, hashPassword])
-        res.status(201).json({message: "user created successfully"})
-    }catch(err) {
-        if (err && typeof err === 'object' && err.code === 'ER_DUP_ENTRY') {
-            return res.status(409).json({message: "User already exists"})
-        }
-        console.error('Register failed:', err)
-        return res.status(500).json({message:"Unable to register user"})
-    }
+        })
+   }catch(err) {
+    console.log ("login failed : ",err)
+    return res.status(500).json({message:"เกิดข้อผิดพลาดในการเข้าสู่ระบบ"})
+   }
 })
 
 

@@ -26,7 +26,7 @@ export default function Login() {
         })
 
     const [errorMessage, setErrorMessage] = useState('')
-    const [isLoading, setLoading] = useState('false')
+    const [isLoading, setLoading] = useState(false)
 
     const handleChanges = (e: React.ChangeEvent<HTMLInputElement>) => {
         setValues({...values,[e.target.name]: e.target.value})
@@ -35,7 +35,7 @@ export default function Login() {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) =>{
             e.preventDefault();
             setErrorMessage('')
-            setLoading('true')
+            setLoading(true)
 
         try {
             const response = await loginUser(values)
@@ -47,9 +47,10 @@ export default function Login() {
         }catch(err: any){
             const msg = err.response?.data?.message || "อีเมลหรือรหัสไม่ถูกต้อง"
             setErrorMessage(msg)
+        }finally{
+            setLoading(false)
         }
     }
-    
 
     useEffect(()=>{
         liff.init({liffId:'2013127574-bhOWanTg'})
@@ -86,9 +87,11 @@ export default function Login() {
 
                 <a href="" className=' text-[#6D28D9] '>ลืมรหัสผ่าน?</a>
                 </div>
-                
+
+                {errorMessage && <p role='alert' className='text-red-600'>{errorMessage}</p>}
+
                 <button type="submit" className="bg-[#6D28D9] hover:bg-[#a185ce] text-white font-bold py-2 px-4 rounded-2xl">
-                    เข้าสู่ระบบ
+                    {isLoading ? "กำลังเข้าสู่ระบบ... ": "เข้าสู่ระบบ" }
                 </button>
                 <p className='text-center'>ยังไม่มีบัญชีผู้ใช้? <Link to="/auth/register" className="underline text-blue-600">สมัครสมาชิก</Link></p>
 

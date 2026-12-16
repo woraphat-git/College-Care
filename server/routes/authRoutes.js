@@ -7,7 +7,7 @@ const router = express.Router()
 
 
 ////                    register
-router.post('/register', async (req, res) => {
+router.post('/auth/register', async (req, res) => {
     const {firstname,lastname,email,password} = req.body ?? {}
     if (![firstname, lastname, email,password].every(
         (value) => typeof value === 'string' && value.trim().length > 0
@@ -50,7 +50,7 @@ router.post('/login', async (req, res) => {
 
     const db = await connectToDatabase()
     const [rows] = await db.query(
-        "SELECT id, firstname, lastname, email, password FROM users WHERE email =? LIMIT [normalizedEmail]")
+        "SELECT id, firstname, lastname, email, password FROM users WHERE email =? ",[normalizedEmail])
      
         if (rows.length === 0) {
             return res.status(404).json({message: "ไม่พบบัญชีนี้"})
@@ -79,6 +79,7 @@ router.post('/login', async (req, res) => {
                 firstname:user.firstname,
                 lastname:user.lastname,
                 email:user.email,
+                role:user.role
             }
 
         })

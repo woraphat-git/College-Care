@@ -5,7 +5,6 @@ import { Link } from 'react-router-dom';
 // import { jwtDecode } from 'jwt-decode';
 
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
 
 
 import liff from '@line/liff';
@@ -41,9 +40,28 @@ export default function Login() {
             const response = await loginUser(values)
 
             if (response.data?.token) {
+
                 localStorage.setItem("token", response.data.token)
+                const roleUser = response.data.role
+                if (roleUser) {
+                    localStorage.setItem("role", roleUser)
+                }
+                switch (roleUser) {
+                    case "admin":
+                    navigate('/admin/dashboard');
+                    break;
+                    case "tech":
+                    navigate('/technician/home');
+                    break;
+                    case "user":
+                    navigate("/");
+                    break;
+                    default: 
+                    navigate('/auth/login')
+                    break;
+                }
+
             }
-            navigate('/')
         }catch(err: any){
             const msg = err.response?.data?.message || "อีเมลหรือรหัสไม่ถูกต้อง"
             setErrorMessage(msg)
@@ -60,7 +78,6 @@ export default function Login() {
         try {
             liff.login()
             navigate("/auth/login")
-
 
         }catch(err){
             console.log(err)

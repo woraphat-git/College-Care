@@ -28,7 +28,7 @@ export interface loginResponse {
 }
 
 export const registerUser = (input: RegisterInput) =>
-    axios.post(`${APP_URL}/register`,input);
+    axios.post(`${APP_URL}/auth/register`,input);
 
 export const loginUser = (input: loginInput) =>
-    axios.post(`${APP_URL}/login`,input);
+    axios.post(`${APP_URL}/auth/login`,input);

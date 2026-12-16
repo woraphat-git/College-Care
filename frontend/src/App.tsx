@@ -1,9 +1,13 @@
 
 import './App.css'
-import { Routes , Route } from 'react-router-dom'
+import { Routes , Route  } from 'react-router-dom'
 import Register from './pages/auth/register'
 import Login from './pages/auth/login'
 import Homepage from './pages/public/homepage'
+
+import ProtectedRoute from './pages/auth/ProtectedRoute'
+import AdminDashboard from './pages/admin/dashboard'
+
 
 function App() {
 
@@ -14,7 +18,16 @@ function App() {
         <Route path='/' element={<Homepage/>}></Route>
         <Route path='/auth/register' element={<Register/>}></Route>
         <Route path='/auth/login' element={<Login/>}></Route>
+
+
+        <Route path='/admin/dashboard'
+        element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+            <AdminDashboard/>
+            </ProtectedRoute>
+        }/>
       </Routes>
+
     </>
   )
 }

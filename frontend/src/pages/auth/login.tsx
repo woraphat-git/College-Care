@@ -1,18 +1,57 @@
 import { useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 // import { GoogleLogin , googleLogout  } from "@react-oauth/google"
 // import { jwtDecode } from 'jwt-decode';
 
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+
+
 import liff from '@line/liff';
 import { FaLine } from "react-icons/fa";
 import { FaGoogle } from "react-icons/fa";
+import { loginUser } from '../../services/authservice';
+
+
 
 
 
 export default function Login() {
-
     const navigate = useNavigate()
+
+     const [values , setValues] = useState({
+            email: '',
+            password: '',
+        })
+
+    const [errorMessage, setErrorMessage] = useState('')
+    const [isLoading, setLoading] = useState(false)
+
+    const handleChanges = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setValues({...values,[e.target.name]: e.target.value})
+    }
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) =>{
+            e.preventDefault();
+            setErrorMessage('')
+            setLoading(true)
+
+        try {
+            const response = await loginUser(values)
+
+            if (response.data?.token) {
+                localStorage.setItem("token", response.data.token)
+            }
+            navigate('/')
+        }catch(err: any){
+            const msg = err.response?.data?.message || "อีเมลหรือรหัสไม่ถูกต้อง"
+            setErrorMessage(msg)
+        }finally{
+            setLoading(false)
+        }
+    }
+
     useEffect(()=>{
         liff.init({liffId:'2013127574-bhOWanTg'})
     },[])
@@ -28,23 +67,20 @@ export default function Login() {
         }
     }
 
-
-    
-    
-
     return (
         <>
-         <form  className="space-y-6 mt-4 max-w-md mx-auto border border-gray-300 rounded-2xl p-3 ">
+         <form  onSubmit={handleSubmit}
+                className="space-y-6 mt-4 max-w-md mx-auto border border-gray-300 rounded-2xl p-3 ">
                 <h1 className="font-bold text-2xl text-center text-[#6D28D9]">ลงชื่อเข้าใช้</h1>
                 <div className="grid gap-2">                
                 <label htmlFor="email">อีเมล:</label>
-                <input type="email" name="email" id="email"
+                <input type="email" name="email" id="email" onChange={handleChanges}
                 className="mt-1 block w-full rounded-md border border-gray-300 px-2 p-2"
                 placeholder="Enter Email"/>
                 
 
                 <label htmlFor="password">รหัสผ่าน:</label>
-                <input type="password" name="password" id="password"
+                <input type="password" name="password" id="password" onChange={handleChanges}
                 className="mt-1 block w-full rounded-md border border-gray-300 px-2 p-2 mb-3"
                 placeholder="Enter Password"/>         
                 <div className="text-end">
@@ -52,8 +88,10 @@ export default function Login() {
                 <a href="" className=' text-[#6D28D9] '>ลืมรหัสผ่าน?</a>
                 </div>
 
+                {errorMessage && <p role='alert' className='text-red-600'>{errorMessage}</p>}
+
                 <button type="submit" className="bg-[#6D28D9] hover:bg-[#a185ce] text-white font-bold py-2 px-4 rounded-2xl">
-                    เข้าสู่ระบบ
+                    {isLoading ? "กำลังเข้าสู่ระบบ... ": "เข้าสู่ระบบ" }
                 </button>
                 <p className='text-center'>ยังไม่มีบัญชีผู้ใช้? <Link to="/auth/register" className="underline text-blue-600">สมัครสมาชิก</Link></p>
 

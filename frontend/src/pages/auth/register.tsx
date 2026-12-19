@@ -23,6 +23,7 @@ export default function Register() {
         confirmpassword:'' ,
     })
     const [errorMessage, setErrorMessage] = useState('')
+    const [isLoading, setLoading] = useState(false)
 
     const handleChanges = (e: React.ChangeEvent<HTMLInputElement>) => {
             setValues({ ...values, [e.target.name]: e.target.value})
@@ -31,10 +32,17 @@ export default function Register() {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) =>{
         e.preventDefault();
         setErrorMessage('')
+        
         if (values.password !== values.confirmpassword) {  
             setErrorMessage('รหัสไม่ตรงกันกรุณาลองอีกครั้ง')
-            return
-        }   
+            return;
+        }
+
+        if (values.password.length < 8 ) {
+            setErrorMessage('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร')
+            return;
+        }
+        setLoading(true)
 
         try{
             await registerUser({
@@ -49,9 +57,10 @@ export default function Register() {
             if (axios.isAxiosError<{ message?: string}>(err)) {
                 setErrorMessage(err.response?.data?.message || 'สมัครสมาชิกไม่สำเร็จ กรุณาลองอีกครั้ง')
             }else{
-                console.log(err)
                 setErrorMessage('เกิดข้อผิดพลาด กรุณาลองอีกครั้ง')
             }
+        }finally {
+            setLoading(false)
         }
     }
     
@@ -110,9 +119,9 @@ export default function Register() {
 
                 {errorMessage && <p role="alert" className="text-red-600">{errorMessage}</p>}
 
-                <button type="submit" name="submit"
+                <button type="submit" name="submit" disabled={isLoading}
                 className="bg-[#6D28D9] hover:bg-[#a185ce] text-white font-bold py-2 px-4 rounded-2xl">
-                    สมัครสมาชิก
+                    {isLoading ? "กำลังสมัครสมาชิก...": "สมัครสมาชิก"}
                 </button>
                 <p className="text-center">มีบัญชีผู้ใช้แล้ว? <Link to="/auth/login" className="underline text-blue-600">ลงชื่อเข้าใช้</Link></p>
 

@@ -18,6 +18,7 @@ export interface loginInput {
 export interface loginResponse {
     message:string;
     token:string;
+    role: "admin" | "tech" | "user";
     user:{
         id:number;
         firstname:string;

@@ -15,7 +15,6 @@ import { loginUser } from '../../services/authservice';
 
 
 
-
 export default function Login() {
     const navigate = useNavigate()
 
@@ -39,13 +38,28 @@ export default function Login() {
         try {
             const response = await loginUser(values)
 
-            if (response.data?.token) {
+            console.log("login Response" ,response.data)
+            const {token , role ,user } = response.data;
+            console.log(token)
+            console.log(role)
+            console.log(user)
 
-                localStorage.setItem("token", response.data.token)
-                const roleUser = response.data.role
-                if (roleUser) {
-                    localStorage.setItem("role", roleUser)
-                }
+            if (!token) {
+                setErrorMessage('ไม่พบ Token')
+                return;
+            }
+
+            if (!role) {
+                setErrorMessage('ไม่พบ role จาก backend')
+                return;
+            }
+
+            const roleUser = role.trim().toLowerCase();
+
+            localStorage.setItem("token" , token);
+            localStorage.setItem("role" , roleUser);
+            localStorage.setItem("user" , JSON.stringify(user));
+
                 switch (roleUser) {
                     case "admin":
                     navigate('/admin/dashboard');
@@ -61,7 +75,6 @@ export default function Login() {
                     break;
                 }
 
-            }
         }catch(err: any){
             const msg = err.response?.data?.message || "อีเมลหรือรหัสไม่ถูกต้อง"
             setErrorMessage(msg)
@@ -91,13 +104,13 @@ export default function Login() {
                 <h1 className="font-bold text-2xl text-center text-[#6D28D9]">ลงชื่อเข้าใช้</h1>
                 <div className="grid gap-2">                
                 <label htmlFor="email">อีเมล:</label>
-                <input type="email" name="email" id="email" onChange={handleChanges}
+                <input type="email" name="email" id="email" onChange={handleChanges} value={values.email}
                 className="mt-1 block w-full rounded-md border border-gray-300 px-2 p-2"
                 placeholder="Enter Email"/>
                 
 
                 <label htmlFor="password">รหัสผ่าน:</label>
-                <input type="password" name="password" id="password" onChange={handleChanges}
+                <input type="password" name="password" id="password" onChange={handleChanges} value={values.password}
                 className="mt-1 block w-full rounded-md border border-gray-300 px-2 p-2 mb-3"
                 placeholder="Enter Password"/>         
                 <div className="text-end">
@@ -107,7 +120,7 @@ export default function Login() {
 
                 {errorMessage && <p role='alert' className='text-red-600'>{errorMessage}</p>}
 
-                <button type="submit" className="bg-[#6D28D9] hover:bg-[#a185ce] text-white font-bold py-2 px-4 rounded-2xl">
+                <button type="submit" className="bg-[#6D28D9] hover:bg-[#a185ce] text-white font-bold py-2 px-4 rounded-2xl" disabled={isLoading}>
                     {isLoading ? "กำลังเข้าสู่ระบบ... ": "เข้าสู่ระบบ" }
                 </button>
                 <p className='text-center'>ยังไม่มีบัญชีผู้ใช้? <Link to="/auth/register" className="underline text-blue-600">สมัครสมาชิก</Link></p>

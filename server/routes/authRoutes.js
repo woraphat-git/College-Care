@@ -7,7 +7,7 @@ const router = express.Router()
 
 
 ////                    register
-router.post('/auth/register', async (req, res) => {
+router.post('/register', async (req, res) => {
     const {firstname,lastname,email,password} = req.body ?? {}
     if (![firstname, lastname, email,password].every(
         (value) => typeof value === 'string' && value.trim().length > 0
@@ -50,7 +50,7 @@ router.post('/login', async (req, res) => {
 
     const db = await connectToDatabase()
     const [rows] = await db.query(
-        "SELECT id, firstname, lastname, email, password FROM users WHERE email =? ",[normalizedEmail])
+        "SELECT id, firstname, lastname, email, password, role FROM users WHERE email =? ",[normalizedEmail])
      
         if (rows.length === 0) {
             return res.status(404).json({message: "ไม่พบบัญชีนี้"})
@@ -74,6 +74,7 @@ router.post('/login', async (req, res) => {
         return res.status(200).json({
             message: "เข้าสู่ระบบสำเร็จ",
             token: token,
+            role:user.role,
             user:{
                 id:user.id,
                 firstname:user.firstname,
@@ -89,27 +90,6 @@ router.post('/login', async (req, res) => {
    }
 })
 
-
-// router.post('/auth/login',(req, res) => {
-//     connnection.execute(
-//         'SELECT * FROM users WHERE email = ?',
-//         [req.body.email],
-//         function(err,users, fields) {
-//             if (err) { res.json({status: 'error', message:err}); return}
-//             if (users.length == 0) { res.json({satatus: 'error' , message :'no found user'}); return }
-//             bcrypt.compare( req.body.password, users[0].password, function(err, isLogin){
-//                 if (isLogin) {
-//                     res.json({status: 'ok' , message: 'login success fully'})
-//                     return
-//                 }else {
-//                     res.json({status:'error', message: 'Login failed'}) 
-//                     return;
-//                 }
-                
-//             })
-//         }
-//     )
-// })
 
 
 export default router;

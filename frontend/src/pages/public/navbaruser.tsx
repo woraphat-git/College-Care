@@ -15,6 +15,11 @@ export default function Navbar() {
         <CalendarDays/>
         <ClipboardCheck/>
         <CircleUser/>
+        <Home/>
+        <CirclePlus/>
+        <CalendarDays/>
+        <ClipboardCheck/>
+        <CircleUser/>
             
             
             <div className="container mx-auto px-4 my-5 bg-[#EDE9FE] md:p-2">

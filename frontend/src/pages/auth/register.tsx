@@ -2,15 +2,16 @@ import React, { useState } from "react"
 import { Link } from 'react-router-dom';
 import { useEffect } from 'react';
 import axios from "axios";
-
+///icons
+import { MoveLeft } from "lucide-react";
 ///line and google
 import liff from '@line/liff';
 import { FaLine } from "react-icons/fa";
 import { FaGoogle } from "react-icons/fa";
 
-
 import { useNavigate } from 'react-router-dom';
 import { registerUser } from "../../services/authservice";
+
 
 
 
@@ -84,6 +85,8 @@ export default function Register() {
     return (
         <>
             <form onSubmit={handleSubmit} className="space-y-6 mt-4 max-w-md mx-auto border border-gray-300 rounded-2xl p-3 ">
+                <Link to="/"><MoveLeft className='hover:bg-gray-400 rounded-2xl text-[#6D28D9]'/></Link>
+
                 <h1 className="font-bold text-2xl text-center text-[#6D28D9]">สมัครสมาชิก</h1>
                 <div className="grid gap-2">
 

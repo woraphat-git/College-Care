@@ -8,6 +8,7 @@ import Navbar from './pages/public/navbaruser'
 
 import ProtectedRoute from './pages/auth/protectedroute'
 import AdminDashboard from './pages/admin/dashboard'
+import Userpage from './pages/users/userpage'
 
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
         <Route path='/auth/register' element={<Register/>}></Route>
         <Route path='/auth/login' element={<Login/>}></Route>
         <Route path='/public/navbaruser' element={<Navbar/>}></Route>
+        
 
 
         <Route path='/admin/dashboard'
@@ -28,7 +30,17 @@ function App() {
             <AdminDashboard/>
             </ProtectedRoute>
         }/>
+
+        <Route path='/users/userpage'
+        element={
+            <ProtectedRoute allowedRoles={["user"]}>
+              <Navbar/>
+            <Userpage/>
+
+            </ProtectedRoute>
+        }/>
       </Routes>
+      
 
     </>
   )

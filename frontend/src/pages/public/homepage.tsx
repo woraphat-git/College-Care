@@ -15,7 +15,7 @@ export default function Homepage() {
         <nav className='bg-[#EDE9FE]'>
             <div className="container mx-auto px-4 my-5 bg-[#EDE9FE] md:p-2">
                 <div className="flex flex-col md:flex-row  justify-between md:items-center">
-                    <h1 className="font-bold text-2xl cursor-pointer mb-4 md:m-0">College Care</h1>
+                    <h1 className="font-bold text-2xl cursor-pointer mb-4 md:m-0 text-[#6D28D9]">College Care</h1>
                     <ul className='flex flex-col mb-2 md:flex-row md:gap-5  md:items-center md:mb-0'>
                         <li className='hover:text-[#6D28D9] md:hover:text-[#6D28D9] transition delay-50'><a href='#home'>หน้าแรก</a></li>
                         <li className='hover:text-[#6D28D9] md:hover:text-[#6D28D9] transition delay-50'><a href='#report'>แจ้งปัญหา</a></li>
@@ -46,7 +46,7 @@ export default function Homepage() {
         
         <div className="container mx-auto px-4 md:p-2">
             <div className="bg-[#dfd8fc] rounded-xl">
-                <h2 className='font-bold text-2xl px-5 mb-5 md:pt-10'id='sevices'>การบริการ</h2>
+                <h2 className='font-bold text-2xl px-5 mb-5 md:pt-10 text-[#6D28D9]'id='sevices'>การบริการ</h2>
             <div className="mb-5 px-5 md:px-5 md:py-10 md:mb-0 text-center" >
                 <div className="flex flex-col md:flex-row justify-between px-2 items-center">
                     <div className="flex flex-col justify-center items-center mb-2 hover:text-[#6D28D9]">

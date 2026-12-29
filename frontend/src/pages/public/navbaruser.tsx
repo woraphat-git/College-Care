@@ -16,6 +16,9 @@ import {
   LayoutDashboard,
   Ticket,
   Plus,
+  FolderKanban,
+  MapPin,
+  Wrench,
 } from 'lucide-react';
 import CollegeCareLogo from '../../components/CollegeCareLogo';
 
@@ -28,7 +31,7 @@ interface StoredUser {
 }
 
 interface NavbarProps {
-  variant?: 'user' | 'admin';
+  variant?: 'user' | 'admin' | 'technician';
   children?: React.ReactNode;
 }
 
@@ -36,13 +39,24 @@ const userMenu = [
   { label: 'หน้าหลัก', path: '/users/userpage', icon: Home },
   { label: 'แจ้งปัญหา IT', path: '/users/userpage?tab=create', icon: FilePlus2 },
   { label: 'รายการของฉัน', path: '/users/userpage?tab=tickets', icon: ClipboardList },
-  { label: 'ประเมินความพึงพอใจ', path: '/users/userpage?tab=feedback', icon: Star },
+  { label: 'การแจ้งเตือน', path: '/notifications', icon: Bell },
+  { label: 'ประเมินความพึงพอใจ', path: '/users/rating', icon: Star },
+  { label: 'โปรไฟล์', path: '/users/profile', icon: UserCircle },
+];
+
+const technicianMenu = [
+  { label: 'หน้าหลัก', path: '/admin/dashboard', icon: Home },
+  { label: 'งานที่ได้รับมอบหมาย', path: '/technician/work', icon: Wrench },
+  { label: 'การแจ้งเตือน', path: '/notifications', icon: Bell },
   { label: 'โปรไฟล์', path: '/users/profile', icon: UserCircle },
 ];
 
 const adminMenu = [
   { label: 'หน้าหลัก', path: '/admin/dashboard', icon: LayoutDashboard },
-  { label: 'จัดการ Ticket', path: '/admin/dashboard?tab=tickets', icon: Ticket },
+  { label: 'จัดการ Ticket', path: '/technician/work', icon: Ticket },
+  { label: 'หมวดหมู่ปัญหา', path: '/admin/categories', icon: FolderKanban },
+  { label: 'สถานที่', path: '/admin/locations', icon: MapPin },
+  { label: 'การแจ้งเตือน', path: '/notifications', icon: Bell },
   { label: 'จัดการผู้ใช้งาน', path: '/admin/dashboard?tab=users', icon: Users },
   { label: 'รายงานและสถิติ', path: '/admin/dashboard?tab=reports', icon: BarChart3 },
   { label: 'โปรไฟล์', path: '/users/profile', icon: UserCircle },
@@ -72,18 +86,34 @@ function Navbar({ variant = 'user', children }: NavbarProps) {
     navigate('/auth/login');
   };
 
-  const menuItems = variant === 'admin' ? adminMenu : userMenu;
+  const menuItems =
+    variant === 'admin'
+      ? adminMenu
+      : variant === 'technician'
+        ? technicianMenu
+        : userMenu;
+
+  const homePath =
+    variant === 'admin' || variant === 'technician'
+      ? '/admin/dashboard'
+      : '/users/userpage';
+
   const fullName = user
     ? `${user.firstname || ''} ${user.lastname || ''}`.trim() || 'ผู้ใช้งาน'
     : variant === 'admin'
-      ? 'เจ้าหน้าที่ IT'
-      : 'ผู้ใช้งาน';
+      ? 'ผู้ดูแลระบบ'
+      : variant === 'technician'
+        ? 'เจ้าหน้าที่ IT'
+        : 'ผู้ใช้งาน';
+
   const roleLabel =
     variant === 'admin'
-      ? 'ผู้ดูแลระบบ / IT'
-      : user?.role === 'tech'
+      ? 'ผู้ดูแลระบบ'
+      : variant === 'technician'
         ? 'เจ้าหน้าที่ IT'
-        : 'นักศึกษา / บุคลากร';
+        : user?.role === 'tech'
+          ? 'เจ้าหน้าที่ IT'
+          : 'นักศึกษา / บุคลากร';
 
   const initials = fullName.charAt(0).toUpperCase();
 
@@ -92,7 +122,7 @@ function Navbar({ variant = 'user', children }: NavbarProps) {
       {/* Desktop Left Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-purple-100 z-30">
         <div className="h-16 px-6 flex items-center border-b border-purple-50">
-          <CollegeCareLogo to={variant === 'admin' ? '/admin/dashboard' : '/users/userpage'} size="md" />
+          <CollegeCareLogo to={homePath} size="md" />
         </div>
 
         <nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
@@ -100,7 +130,10 @@ function Navbar({ variant = 'user', children }: NavbarProps) {
             const Icon = item.icon;
             const itemBasePath = item.path.split('?')[0];
             const isActive =
-              !item.path.includes('?') && location.pathname === itemBasePath;
+              !item.path.includes('?') &&
+              (location.pathname === itemBasePath ||
+                (itemBasePath === '/technician/work' &&
+                  location.pathname.startsWith('/technician/work')));
 
             return (
               <Link
@@ -141,10 +174,7 @@ function Navbar({ variant = 'user', children }: NavbarProps) {
         <header className="sticky top-0 z-20 h-16 bg-white/90 backdrop-blur-md border-b border-purple-100/80 px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="lg:hidden">
-              <CollegeCareLogo
-                to={variant === 'admin' ? '/admin/dashboard' : '/users/userpage'}
-                size="sm"
-              />
+              <CollegeCareLogo to={homePath} size="sm" />
             </div>
             <div className="hidden md:flex items-center gap-2 bg-[#F6F4FD] border border-purple-100 rounded-xl px-3 py-1.5 w-64 lg:w-80">
               <Search size={16} className="text-slate-400 shrink-0" />
@@ -157,14 +187,14 @@ function Navbar({ variant = 'user', children }: NavbarProps) {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <button
-              type="button"
+            <Link
+              to="/notifications"
               aria-label="การแจ้งเตือน"
-              className="relative p-2 rounded-xl text-slate-500 hover:bg-purple-50 hover:text-[#6D28D9] transition-colors cursor-pointer"
+              className="relative p-2 rounded-xl text-slate-500 hover:bg-purple-50 hover:text-[#6D28D9] transition-colors"
             >
               <Bell size={20} />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#6D28D9]" />
-            </button>
+            </Link>
 
             <div className="relative">
               <button
@@ -244,41 +274,41 @@ function Navbar({ variant = 'user', children }: NavbarProps) {
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation Bar matching Design #4 */}
+      {/* Mobile Bottom Navigation Bar */}
       <nav className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white border-t border-purple-100 shadow-[0_-4px_20px_rgba(76,29,149,0.06)]">
         <div className="grid grid-cols-5 items-center h-16 px-2">
           <Link
-            to={variant === 'admin' ? '/admin/dashboard' : '/users/userpage'}
+            to={homePath}
             className="flex flex-col items-center justify-center gap-0.5 text-[#6D28D9]"
           >
             <Home size={20} />
             <span className="text-[10px] font-semibold">หน้าหลัก</span>
           </Link>
           <Link
-            to={variant === 'admin' ? '/admin/dashboard?tab=tickets' : '/users/userpage?tab=tickets'}
+            to={variant === 'admin' ? '/admin/categories' : variant === 'technician' ? '/technician/work' : '/users/userpage?tab=tickets'}
             className="flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-[#6D28D9]"
           >
-            <ClipboardList size={20} />
+            {variant === 'admin' ? <FolderKanban size={20} /> : variant === 'technician' ? <Wrench size={20} /> : <ClipboardList size={20} />}
             <span className="text-[10px] font-medium">
-              {variant === 'admin' ? 'งานทั้งหมด' : 'รายการ'}
+              {variant === 'admin' ? 'หมวดหมู่' : variant === 'technician' ? 'งานซ่อม' : 'รายการ'}
             </span>
           </Link>
           <div className="flex justify-center">
             <Link
-              to={variant === 'admin' ? '/admin/dashboard?tab=tickets' : '/users/userpage?tab=create'}
-              aria-label="แจ้งปัญหาใหม่"
+              to={variant === 'admin' ? '/admin/locations' : '/users/userpage?tab=create'}
+              aria-label={variant === 'admin' ? 'สถานที่' : 'แจ้งปัญหาใหม่'}
               className="-mt-6 w-12 h-12 rounded-full bg-[#6D28D9] hover:bg-[#5B21B6] text-white flex items-center justify-center shadow-lg shadow-purple-700/35 border-4 border-[#F6F4FD]"
             >
-              <Plus size={22} strokeWidth={2.5} />
+              {variant === 'admin' ? <MapPin size={21} /> : <Plus size={22} strokeWidth={2.5} />}
             </Link>
           </div>
           <Link
-            to={variant === 'admin' ? '/admin/dashboard?tab=reports' : '/users/userpage?tab=feedback'}
+            to={variant === 'user' ? '/users/rating' : '/notifications'}
             className="flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-[#6D28D9]"
           >
-            {variant === 'admin' ? <BarChart3 size={20} /> : <Star size={20} />}
+            {variant === 'user' ? <Star size={20} /> : <Bell size={20} />}
             <span className="text-[10px] font-medium">
-              {variant === 'admin' ? 'รายงาน' : 'ประเมิน'}
+              {variant === 'user' ? 'ประเมิน' : 'แจ้งเตือน'}
             </span>
           </Link>
           <Link

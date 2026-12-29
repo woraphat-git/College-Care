@@ -44,6 +44,25 @@ export interface UpdateTicketStatusInput {
   note?: string;
 }
 
+export interface TechnicianDashboardStats {
+  total: number;
+  newCount: number;
+  inProgress: number;
+  resolved: number;
+}
+
+export interface TechnicianDashboardResponse {
+  stats: TechnicianDashboardStats;
+  assignedTickets: TechnicianWorkDetail[];
+}
+
+/**
+ * GET /technician/dashboard
+ * ดึงข้อมูลภาพรวมงานและรายการที่ได้รับมอบหมายสำหรับช่าง IT
+ */
+export const getTechnicianDashboard = () =>
+  apiClient.get<TechnicianDashboardResponse>('/technician/dashboard');
+
 /**
  * GET /technician/tickets/:id
  * ดึงรายละเอียดงานซ่อมทั้งหมดสำหรับช่าง IT

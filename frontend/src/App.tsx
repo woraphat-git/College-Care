@@ -8,6 +8,7 @@ import ProtectedRoute from './pages/auth/protectedroute';
 import AdminDashboard from './pages/admin/dashboard';
 import AdminCategories from './pages/admin/categories';
 import AdminLocations from './pages/admin/locations';
+import TechnicianHomePage from './pages/technician/home';
 import TechnicianWorkDetailPage from './pages/technician/workdetail';
 import NotificationsPage from './pages/shared/notifications';
 import RatingPage from './pages/users/rating';
@@ -16,12 +17,13 @@ import Userpage from './pages/users/userpage';
 function App() {
   return (
     <Routes>
+      {/* Public routes */}
       <Route path="/" element={<Homepage />} />
       <Route path="/auth/register" element={<Register />} />
       <Route path="/auth/login" element={<Login />} />
       <Route path="/public/navbaruser" element={<Navbar />} />
 
-      {/* Admin routes */}
+      {/* Admin-only routes */}
       <Route
         path="/admin/dashboard"
         element={
@@ -53,11 +55,21 @@ function App() {
         }
       />
 
-      {/* Technician routes */}
+      {/* Technician-only routes */}
+      <Route
+        path="/technician/home"
+        element={
+          <ProtectedRoute allowedRoles={['tech']}>
+            <Navbar variant="technician">
+              <TechnicianHomePage />
+            </Navbar>
+          </ProtectedRoute>
+        }
+      />
       <Route
         path="/technician/work/:id"
         element={
-          <ProtectedRoute allowedRoles={['tech', 'admin']}>
+          <ProtectedRoute allowedRoles={['tech']}>
             <Navbar variant="technician">
               <TechnicianWorkDetailPage />
             </Navbar>
@@ -67,7 +79,7 @@ function App() {
       <Route
         path="/technician/work"
         element={
-          <ProtectedRoute allowedRoles={['tech', 'admin']}>
+          <ProtectedRoute allowedRoles={['tech']}>
             <Navbar variant="technician">
               <TechnicianWorkDetailPage />
             </Navbar>
@@ -75,7 +87,7 @@ function App() {
         }
       />
 
-      {/* User routes */}
+      {/* User-only routes */}
       <Route
         path="/users/userpage"
         element={
@@ -97,12 +109,12 @@ function App() {
         }
       />
 
-      {/* Shared routes */}
+      {/* Shared authenticated route (Navbar auto-matches user's role) */}
       <Route
         path="/notifications"
         element={
           <ProtectedRoute allowedRoles={['user', 'tech', 'admin']}>
-            <Navbar variant="user">
+            <Navbar>
               <NotificationsPage />
             </Navbar>
           </ProtectedRoute>

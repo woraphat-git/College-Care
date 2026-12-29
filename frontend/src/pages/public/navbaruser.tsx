@@ -14,13 +14,19 @@ import {
   Users,
   BarChart3,
   LayoutDashboard,
-  Ticket,
   Plus,
   FolderKanban,
   MapPin,
   Wrench,
 } from 'lucide-react';
 import CollegeCareLogo from '../../components/CollegeCareLogo';
+import {
+  getStoredRole,
+  normalizeRole,
+  ROLE_HOME_PATH,
+  ROLE_LABELS,
+  type UserRole,
+} from '../../utils/roles';
 
 interface StoredUser {
   id?: number;
@@ -35,34 +41,46 @@ interface NavbarProps {
   children?: React.ReactNode;
 }
 
-const userMenu = [
-  { label: 'หน้าหลัก', path: '/users/userpage', icon: Home },
-  { label: 'แจ้งปัญหา IT', path: '/users/userpage?tab=create', icon: FilePlus2 },
-  { label: 'รายการของฉัน', path: '/users/userpage?tab=tickets', icon: ClipboardList },
-  { label: 'การแจ้งเตือน', path: '/notifications', icon: Bell },
-  { label: 'ประเมินความพึงพอใจ', path: '/users/rating', icon: Star },
-  { label: 'โปรไฟล์', path: '/users/profile', icon: UserCircle },
-];
+interface MenuItem {
+  label: string;
+  path: string;
+  icon: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
+}
 
-const technicianMenu = [
-  { label: 'หน้าหลัก', path: '/admin/dashboard', icon: Home },
-  { label: 'งานที่ได้รับมอบหมาย', path: '/technician/work', icon: Wrench },
-  { label: 'การแจ้งเตือน', path: '/notifications', icon: Bell },
-  { label: 'โปรไฟล์', path: '/users/profile', icon: UserCircle },
-];
+const MENU_BY_ROLE: Record<UserRole, MenuItem[]> = {
+  user: [
+    { label: 'หน้าหลัก', path: '/users/userpage', icon: Home },
+    { label: 'แจ้งปัญหา IT', path: '/users/userpage?tab=create', icon: FilePlus2 },
+    { label: 'รายการของฉัน', path: '/users/userpage?tab=tickets', icon: ClipboardList },
+    { label: 'การแจ้งเตือน', path: '/notifications', icon: Bell },
+    { label: 'ประเมินความพึงพอใจ', path: '/users/rating', icon: Star },
+    { label: 'โปรไฟล์', path: '/users/profile', icon: UserCircle },
+  ],
+  tech: [
+    { label: 'หน้าหลัก', path: '/technician/home', icon: Home },
+    { label: 'รายละเอียดงานซ่อม', path: '/technician/work', icon: Wrench },
+    { label: 'การแจ้งเตือน', path: '/notifications', icon: Bell },
+    { label: 'โปรไฟล์', path: '/users/profile', icon: UserCircle },
+  ],
+  admin: [
+    { label: 'หน้าหลัก', path: '/admin/dashboard', icon: LayoutDashboard },
+    { label: 'หมวดหมู่ปัญหา', path: '/admin/categories', icon: FolderKanban },
+    { label: 'สถานที่', path: '/admin/locations', icon: MapPin },
+    { label: 'การแจ้งเตือน', path: '/notifications', icon: Bell },
+    { label: 'จัดการผู้ใช้งาน', path: '/admin/dashboard?tab=users', icon: Users },
+    { label: 'รายงานและสถิติ', path: '/admin/dashboard?tab=reports', icon: BarChart3 },
+    { label: 'โปรไฟล์', path: '/users/profile', icon: UserCircle },
+  ],
+};
 
-const adminMenu = [
-  { label: 'หน้าหลัก', path: '/admin/dashboard', icon: LayoutDashboard },
-  { label: 'จัดการ Ticket', path: '/technician/work', icon: Ticket },
-  { label: 'หมวดหมู่ปัญหา', path: '/admin/categories', icon: FolderKanban },
-  { label: 'สถานที่', path: '/admin/locations', icon: MapPin },
-  { label: 'การแจ้งเตือน', path: '/notifications', icon: Bell },
-  { label: 'จัดการผู้ใช้งาน', path: '/admin/dashboard?tab=users', icon: Users },
-  { label: 'รายงานและสถิติ', path: '/admin/dashboard?tab=reports', icon: BarChart3 },
-  { label: 'โปรไฟล์', path: '/users/profile', icon: UserCircle },
-];
+function resolveActiveRole(variant?: 'user' | 'admin' | 'technician', user?: StoredUser | null): UserRole {
+  if (variant === 'admin') return 'admin';
+  if (variant === 'technician') return 'tech';
+  if (variant === 'user') return 'user';
+  return getStoredRole() ?? normalizeRole(user?.role) ?? 'user';
+}
 
-function Navbar({ variant = 'user', children }: NavbarProps) {
+function Navbar({ variant, children }: NavbarProps) {
   const [user, setUser] = useState<StoredUser | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
@@ -86,34 +104,14 @@ function Navbar({ variant = 'user', children }: NavbarProps) {
     navigate('/auth/login');
   };
 
-  const menuItems =
-    variant === 'admin'
-      ? adminMenu
-      : variant === 'technician'
-        ? technicianMenu
-        : userMenu;
-
-  const homePath =
-    variant === 'admin' || variant === 'technician'
-      ? '/admin/dashboard'
-      : '/users/userpage';
+  const activeRole = resolveActiveRole(variant, user);
+  const menuItems = MENU_BY_ROLE[activeRole];
+  const homePath = ROLE_HOME_PATH[activeRole];
+  const roleLabel = ROLE_LABELS[activeRole];
 
   const fullName = user
-    ? `${user.firstname || ''} ${user.lastname || ''}`.trim() || 'ผู้ใช้งาน'
-    : variant === 'admin'
-      ? 'ผู้ดูแลระบบ'
-      : variant === 'technician'
-        ? 'เจ้าหน้าที่ IT'
-        : 'ผู้ใช้งาน';
-
-  const roleLabel =
-    variant === 'admin'
-      ? 'ผู้ดูแลระบบ'
-      : variant === 'technician'
-        ? 'เจ้าหน้าที่ IT'
-        : user?.role === 'tech'
-          ? 'เจ้าหน้าที่ IT'
-          : 'นักศึกษา / บุคลากร';
+    ? `${user.firstname || ''} ${user.lastname || ''}`.trim() || roleLabel
+    : roleLabel;
 
   const initials = fullName.charAt(0).toUpperCase();
 
@@ -285,30 +283,60 @@ function Navbar({ variant = 'user', children }: NavbarProps) {
             <span className="text-[10px] font-semibold">หน้าหลัก</span>
           </Link>
           <Link
-            to={variant === 'admin' ? '/admin/categories' : variant === 'technician' ? '/technician/work' : '/users/userpage?tab=tickets'}
+            to={
+              activeRole === 'admin'
+                ? '/admin/categories'
+                : activeRole === 'tech'
+                  ? '/technician/work'
+                  : '/users/userpage?tab=tickets'
+            }
             className="flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-[#6D28D9]"
           >
-            {variant === 'admin' ? <FolderKanban size={20} /> : variant === 'technician' ? <Wrench size={20} /> : <ClipboardList size={20} />}
+            {activeRole === 'admin' ? (
+              <FolderKanban size={20} />
+            ) : activeRole === 'tech' ? (
+              <Wrench size={20} />
+            ) : (
+              <ClipboardList size={20} />
+            )}
             <span className="text-[10px] font-medium">
-              {variant === 'admin' ? 'หมวดหมู่' : variant === 'technician' ? 'งานซ่อม' : 'รายการ'}
+              {activeRole === 'admin' ? 'หมวดหมู่' : activeRole === 'tech' ? 'งานซ่อม' : 'รายการ'}
             </span>
           </Link>
           <div className="flex justify-center">
             <Link
-              to={variant === 'admin' ? '/admin/locations' : '/users/userpage?tab=create'}
-              aria-label={variant === 'admin' ? 'สถานที่' : 'แจ้งปัญหาใหม่'}
+              to={
+                activeRole === 'admin'
+                  ? '/admin/locations'
+                  : activeRole === 'tech'
+                    ? '/technician/work'
+                    : '/users/userpage?tab=create'
+              }
+              aria-label={
+                activeRole === 'admin'
+                  ? 'สถานที่'
+                  : activeRole === 'tech'
+                    ? 'งานซ่อม'
+                    : 'แจ้งปัญหาใหม่'
+              }
               className="-mt-6 w-12 h-12 rounded-full bg-[#6D28D9] hover:bg-[#5B21B6] text-white flex items-center justify-center shadow-lg shadow-purple-700/35 border-4 border-[#F6F4FD]"
             >
-              {variant === 'admin' ? <MapPin size={21} /> : <Plus size={22} strokeWidth={2.5} />}
+              {activeRole === 'admin' ? (
+                <MapPin size={21} />
+              ) : activeRole === 'tech' ? (
+                <Wrench size={20} />
+              ) : (
+                <Plus size={22} strokeWidth={2.5} />
+              )}
             </Link>
           </div>
           <Link
-            to={variant === 'user' ? '/users/rating' : '/notifications'}
+            to={activeRole === 'user' ? '/users/rating' : '/notifications'}
             className="flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-[#6D28D9]"
           >
-            {variant === 'user' ? <Star size={20} /> : <Bell size={20} />}
+            {activeRole === 'user' ? <Star size={20} /> : <Bell size={20} />}
             <span className="text-[10px] font-medium">
-              {variant === 'user' ? 'ประเมิน' : 'แจ้งเตือน'}
+              {activeRole === 'user' ? 'ประเมิน' : 'แจ้งเตือน'}
             </span>
           </Link>
           <Link

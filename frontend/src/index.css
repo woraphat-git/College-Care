@@ -1,10 +1,70 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@100..900&family=Playpen+Sans+Thai:wght@100..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@300;400;500;600;700;800&display=swap');
 
-body{
-    font-family: "Noto Sans Thai Looped", sans-serif;
+:root {
+  /* Brand */
+  --primary: #6D28D9;
+  --primary-hover: #5B21B6;
+  --primary-dark: #4C1D95;
+  --primary-light: #EDE9FE;
+  --primary-soft: #F5F3FF;
+
+  /* Background */
+  --background: #F6F4FD;
+  --surface: #FFFFFF;
+  --surface-secondary: #F5F3FF;
+
+  /* Text */
+  --text-primary: #1F2937;
+  --text-heading: #1E1B4B;
+  --text-secondary: #64748B;
+
+  /* Border */
+  --border: #E5E7EB;
+  --border-soft: #EDE9FE;
+
+  /* Status */
+  --status-pending: #F59E0B;
+  --status-assigned: #8B5CF6;
+  --status-progress: #3B82F6;
+  --status-resolved: #10B981;
+  --status-closed: #64748B;
+  --status-rejected: #EF4444;
+  --status-hold: #F97316;
+  --status-reopened: #EC4899;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 html {
-    scroll-behavior: smooth;
+  scroll-behavior: smooth;
 }
 
+body {
+  font-family: "Noto Sans Thai Looped", system-ui, -apple-system, sans-serif;
+  background-color: var(--background);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+/* Soft College Care surface helpers */
+.cc-card {
+  background: var(--surface);
+  border: 1px solid rgba(109, 40, 217, 0.08);
+  box-shadow: 0 4px 20px -2px rgba(76, 29, 149, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.cc-hero-gradient {
+  background: linear-gradient(135deg, #F3EFFF 0%, #EAE2FF 55%, #DFD4FF 100%);
+}
+
+.cc-banner-gradient {
+  background: linear-gradient(135deg, #6D28D9 0%, #7C3AED 55%, #8B5CF6 100%);
+}
+
+.cc-auth-bg {
+  background: radial-gradient(circle at 12% 18%, rgba(167, 139, 250, 0.22), transparent 42%),
+              radial-gradient(circle at 88% 82%, rgba(109, 40, 217, 0.14), transparent 45%),
+              linear-gradient(180deg, #F7F5FD 0%, #EFEAFE 100%);
+}

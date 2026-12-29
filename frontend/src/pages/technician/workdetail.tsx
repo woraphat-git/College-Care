@@ -194,7 +194,7 @@ export default function TechnicianWorkDetailPage() {
       {/* Breadcrumb */}
       <nav className="flex items-center gap-1.5 text-sm text-slate-500">
         <Link
-          to="/admin/dashboard"
+          to="/technician/home"
           className="hover:text-[#6D28D9] transition-colors font-medium"
         >
           งานที่ได้รับมอบหมาย
@@ -252,7 +252,7 @@ export default function TechnicianWorkDetailPage() {
               : 'กรุณาเลือกงานจากหน้ารายการงานเพื่อดูรายละเอียด'}
           </p>
           <Link
-            to="/admin/dashboard"
+            to="/technician/home"
             className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-sm font-semibold transition-colors"
           >
             กลับหน้าภาพรวมงาน IT

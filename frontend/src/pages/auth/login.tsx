@@ -6,6 +6,7 @@ import { FaLine } from 'react-icons/fa';
 import { FcGoogle } from 'react-icons/fc';
 import { loginUser } from '../../services/authservice';
 import CollegeCareLogo from '../../components/CollegeCareLogo';
+import { normalizeRole, ROLE_HOME_PATH } from '../../utils/roles';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -43,26 +44,17 @@ export default function Login() {
         return;
       }
 
-      const roleUser = role.trim().toLowerCase();
+      const roleUser = normalizeRole(role);
+      if (!roleUser) {
+        setErrorMessage('สิทธิ์ผู้ใช้งานไม่ถูกต้อง กรุณาติดต่อผู้ดูแลระบบ');
+        return;
+      }
 
       localStorage.setItem('token', token);
       localStorage.setItem('role', roleUser);
       localStorage.setItem('user', JSON.stringify(user));
 
-      switch (roleUser) {
-        case 'admin':
-          navigate('/admin/dashboard');
-          break;
-        case 'tech':
-          navigate('/technician/home');
-          break;
-        case 'user':
-          navigate('/users/userpage');
-          break;
-        default:
-          navigate('/auth/login');
-          break;
-      }
+      navigate(ROLE_HOME_PATH[roleUser]);
     } catch (err: any) {
       const msg = err.response?.data?.message || 'อีเมลหรือรหัสไม่ถูกต้อง';
       setErrorMessage(msg);

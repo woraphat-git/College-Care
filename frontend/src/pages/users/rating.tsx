@@ -114,7 +114,7 @@ export default function RatingPage() {
   const displayScore = hoveredScore || score;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-5">
+    <div className="max-w-5xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#1E1B4B]">
           ประเมินความพึงพอใจ

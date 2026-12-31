@@ -13,6 +13,8 @@ import TechnicianWorkDetailPage from './pages/technician/workdetail';
 import NotificationsPage from './pages/shared/notifications';
 import RatingPage from './pages/users/rating';
 import Userpage from './pages/users/userpage';
+import Profileuserpage from './pages/users/profileuser';
+import Profiletechpage from './pages/technician/profiletech';
 
 function App() {
   return (
@@ -76,6 +78,9 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+      
+
       <Route
         path="/technician/work"
         element={
@@ -86,6 +91,19 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+      <Route
+        path="/technician/profile"
+        element={
+          <ProtectedRoute allowedRoles={['tech']}>
+            <Navbar variant="technician">
+              <Profiletechpage />
+            </Navbar>
+          </ProtectedRoute>
+        }
+      />
+
+      
 
       {/* User-only routes */}
       <Route
@@ -98,12 +116,24 @@ function App() {
           </ProtectedRoute>
         }
       />
+
       <Route
         path="/users/rating"
         element={
           <ProtectedRoute allowedRoles={['user']}>
             <Navbar variant="user">
               <RatingPage />
+            </Navbar>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/users/profile"
+        element={
+          <ProtectedRoute allowedRoles={['user']}>
+            <Navbar variant="user">
+              <Profileuserpage />
             </Navbar>
           </ProtectedRoute>
         }

@@ -18,6 +18,7 @@ import {
   FolderKanban,
   MapPin,
   Wrench,
+  CalendarDays,
 } from 'lucide-react';
 import CollegeCareLogo from '../../components/CollegeCareLogo';
 import {
@@ -58,6 +59,7 @@ const MENU_BY_ROLE: Record<UserRole, MenuItem[]> = {
   ],
   tech: [
     { label: 'หน้าหลัก', path: '/technician/home', icon: Home },
+    { label: 'ปฏิทินงานซ่อม', path: '/technician/calendar', icon: CalendarDays },
     { label: 'รายละเอียดงานซ่อม', path: '/technician/work', icon: Wrench },
     { label: 'การแจ้งเตือน', path: '/notifications', icon: Bell },
     { label: 'โปรไฟล์', path: '/users/profile', icon: UserCircle },

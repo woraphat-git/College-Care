@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   Plus,
@@ -21,6 +22,7 @@ import {
   type TicketItem,
   type UserTicketSummary,
 } from '../../services/ticketService';
+import ReportIssuePage from './reportissue';
 
 interface StoredUser {
   firstname?: string;
@@ -59,6 +61,10 @@ function formatThaiDate(value: string) {
 }
 
 function Userpage() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab');
+
   const [user, setUser] = useState<StoredUser | null>(null);
   const [summary, setSummary] = useState<UserTicketSummary>(DEFAULT_SUMMARY);
   const [recentTickets, setRecentTickets] = useState<TicketItem[]>([]);
@@ -93,8 +99,13 @@ function Userpage() {
   }, []);
 
   useEffect(() => {
+    if (activeTab === 'create') return;
     void fetchDashboard();
-  }, [fetchDashboard]);
+  }, [activeTab, fetchDashboard]);
+
+  if (activeTab === 'create') {
+    return <ReportIssuePage />;
+  }
 
   const statCards = [
     { label: 'ทั้งหมด', value: summary.total, color: 'text-[#6D28D9]', bg: 'bg-purple-50', icon: Ticket },
@@ -137,6 +148,7 @@ function Userpage() {
 
           <button
             type="button"
+            onClick={() => navigate('/users/userpage?tab=create')}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white text-[#6D28D9] font-bold text-sm hover:bg-purple-50 shadow-sm transition-colors cursor-pointer shrink-0"
           >
             <Plus size={18} strokeWidth={2.5} />

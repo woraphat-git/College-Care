@@ -126,12 +126,14 @@ function Navbar({ variant, children }: NavbarProps) {
         <nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
           {menuItems.map((item) => {
             const Icon = item.icon;
-            const itemBasePath = item.path.split('?')[0];
-            const isActive =
-              !item.path.includes('?') &&
-              (location.pathname === itemBasePath ||
-                (itemBasePath === '/technician/work' &&
-                  location.pathname.startsWith('/technician/work')));
+            const [itemBasePath, itemQuery] = item.path.split('?');
+            const currentSearch = location.search.replace(/^\?/, '');
+            const isActive = itemQuery
+              ? location.pathname === itemBasePath && currentSearch === itemQuery
+              : !currentSearch &&
+                (location.pathname === itemBasePath ||
+                  (itemBasePath === '/technician/work' &&
+                    location.pathname.startsWith('/technician/work')));
 
             return (
               <Link

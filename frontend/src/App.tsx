@@ -15,6 +15,7 @@ import RatingPage from './pages/users/rating';
 import Userpage from './pages/users/userpage';
 import Profileuserpage from './pages/users/profile';
 import ReportIssuePage from './pages/users/reportissue';
+import MyTicketsPage from './pages/users/mytickets';
 
 function App() {
   return (
@@ -136,6 +137,17 @@ function App() {
           <ProtectedRoute allowedRoles={['user']}>
             <Navbar variant="user">
               <ReportIssuePage />
+            </Navbar>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/users/tickets"
+        element={
+          <ProtectedRoute allowedRoles={['user']}>
+            <Navbar variant="user">
+              <MyTicketsPage />
             </Navbar>
           </ProtectedRoute>
         }

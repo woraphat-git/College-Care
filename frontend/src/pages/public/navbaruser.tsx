@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate ,NavLink } from 'react-router-dom';
 import {
   Home,
   FilePlus2,
@@ -126,14 +126,12 @@ function Navbar({ variant, children }: NavbarProps) {
         <nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
           {menuItems.map((item) => {
             const Icon = item.icon;
-            const [itemBasePath, itemQuery] = item.path.split('?');
-            const currentSearch = location.search.replace(/^\?/, '');
-            const isActive = itemQuery
-              ? location.pathname === itemBasePath && currentSearch === itemQuery
-              : !currentSearch &&
-                (location.pathname === itemBasePath ||
-                  (itemBasePath === '/technician/work' &&
-                    location.pathname.startsWith('/technician/work')));
+            const itemBasePath = item.path.split('?')[0];
+            const isActive =
+              !item.path.includes('?') &&
+              (location.pathname === itemBasePath ||
+                (itemBasePath === '/technician/work' &&
+                  location.pathname.startsWith('/technician/work')));
 
             return (
               <Link
@@ -341,13 +339,21 @@ function Navbar({ variant, children }: NavbarProps) {
               {activeRole === 'user' ? 'ประเมิน' : 'แจ้งเตือน'}
             </span>
           </Link>
-          <Link
-            to="/users/profile"
-            className="flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-[#6D28D9]"
-          >
-            <UserCircle size={20} />
-            <span className="text-[10px] font-medium">โปรไฟล์</span>
-          </Link>
+          <NavLink
+          to="/users/profile"
+          className={({ isActive }) =>
+            `flex flex-col items-center justify-center gap-0.5 ${
+              isActive
+                ? "text-[#6D28D9]"
+                : "text-slate-500 hover:text-[#6D28D9]"
+            }`
+          }
+        >
+          <UserCircle size={20} />
+          <span className="text-[10px] font-medium">
+            โปรไฟล์
+          </span>
+          </NavLink>
         </div>
       </nav>
     </div>

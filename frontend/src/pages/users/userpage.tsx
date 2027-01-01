@@ -23,6 +23,7 @@ import {
   type UserTicketSummary,
 } from '../../services/ticketService';
 import ReportIssuePage from './reportissue';
+import MyTicketsPage from './mytickets';
 
 interface StoredUser {
   firstname?: string;
@@ -99,12 +100,16 @@ function Userpage() {
   }, []);
 
   useEffect(() => {
-    if (activeTab === 'create') return;
+    if (activeTab === 'create' || activeTab === 'tickets') return;
     void fetchDashboard();
   }, [activeTab, fetchDashboard]);
 
   if (activeTab === 'create') {
     return <ReportIssuePage />;
+  }
+
+  if (activeTab === 'tickets') {
+    return <MyTicketsPage />;
   }
 
   const statCards = [

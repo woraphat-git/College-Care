@@ -83,6 +83,20 @@ export interface AdminDashboardResponse {
 export const getUserDashboard = () =>
   apiClient.get<UserDashboardResponse>('/tickets/my/dashboard');
 
+export interface MyTicketsParams {
+  /** รูปแบบ YYYY-MM เช่น "2026-11" */
+  month?: string;
+  /** กรองตามสถานะ เช่น "pending" | "in_progress" | "resolved" | "rejected" */
+  status?: TicketStatus;
+}
+
+/**
+ * GET /tickets/my
+ * ดึงรายการ Ticket ทั้งหมดของผู้ใช้งานที่ล็อกอินอยู่ (รองรับกรองตามเดือนและสถานะ)
+ */
+export const getMyTickets = (params?: MyTicketsParams) =>
+  apiClient.get<TicketItem[]>('/tickets/my', { params });
+
 /**
  * GET /admin/dashboard
  * ดึงข้อมูลภาพรวมงาน IT รายการที่ต้องดำเนินการ และสถิติรายเดือนสำหรับ Admin/ช่าง

@@ -10,6 +10,7 @@ import AdminCategories from './pages/admin/categories';
 import AdminLocations from './pages/admin/locations';
 import TechnicianHomePage from './pages/technician/home';
 import TechnicianWorkDetailPage from './pages/technician/workdetail';
+import TechnicianCalendarPage from './pages/technician/calendar';
 import NotificationsPage from './pages/shared/notifications';
 import RatingPage from './pages/users/rating';
 import Userpage from './pages/users/userpage';
@@ -88,6 +89,17 @@ function App() {
           <ProtectedRoute allowedRoles={['tech']}>
             <Navbar variant="technician">
               <TechnicianWorkDetailPage />
+            </Navbar>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/technician/calendar"
+        element={
+          <ProtectedRoute allowedRoles={['tech']}>
+            <Navbar variant="technician">
+              <TechnicianCalendarPage />
             </Navbar>
           </ProtectedRoute>
         }

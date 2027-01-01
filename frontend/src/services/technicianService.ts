@@ -30,6 +30,8 @@ export interface TechnicianWorkDetail {
   urgency?: TicketUrgency;
   location: string;
   createdAt: string;
+  /** วันครบกำหนดส่งงาน (ISO string จาก API) */
+  dueDate?: string;
   reporter: TicketReporter;
   beforeImages: string[];
   afterImages: string[];
@@ -55,6 +57,20 @@ export interface TechnicianDashboardResponse {
   stats: TechnicianDashboardStats;
   assignedTickets: TechnicianWorkDetail[];
 }
+
+export interface TechnicianTicketsParams {
+  /** รูปแบบ YYYY-MM เช่น "2026-11" */
+  month?: string;
+  /** กรองตามสถานะ */
+  status?: TicketStatus;
+}
+
+/**
+ * GET /technician/tickets
+ * ดึงรายการงานซ่อมของช่าง IT สำหรับแสดงในปฏิทิน (พร้อมวันที่แจ้งและกำหนดส่ง)
+ */
+export const getTechnicianCalendarTickets = (params?: TechnicianTicketsParams) =>
+  apiClient.get<TechnicianWorkDetail[]>('/technician/tickets', { params });
 
 /**
  * GET /technician/dashboard

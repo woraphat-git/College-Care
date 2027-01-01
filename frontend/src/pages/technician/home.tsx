@@ -9,6 +9,7 @@ import {
   MapPin,
   RefreshCw,
   Inbox,
+  CalendarDays,
 } from 'lucide-react';
 import {
   TICKET_STATUS_MAP,
@@ -73,15 +74,24 @@ export default function TechnicianHomePage() {
             ตรวจสอบรายการแจ้งปัญหาที่ได้รับมอบหมายและจัดการสถานะการซ่อม
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => void fetchDashboard()}
-          disabled={isLoading}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-purple-100 hover:bg-purple-50 text-[#6D28D9] text-xs font-semibold transition-colors self-start sm:self-center cursor-pointer disabled:opacity-60"
-        >
-          <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
-          รีเฟรชข้อมูล
-        </button>
+        <div className="flex items-center gap-2 self-start sm:self-center">
+          <Link
+            to="/technician/calendar"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-xs font-semibold transition-colors shadow-sm shadow-purple-700/20"
+          >
+            <CalendarDays size={14} />
+            ปฏิทินงานซ่อม
+          </Link>
+          <button
+            type="button"
+            onClick={() => void fetchDashboard()}
+            disabled={isLoading}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-purple-100 hover:bg-purple-50 text-[#6D28D9] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
+          >
+            <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
+            รีเฟรชข้อมูล
+          </button>
+        </div>
       </div>
 
       {errorMessage && (

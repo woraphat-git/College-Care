@@ -311,7 +311,7 @@ function Navbar({ variant, children }: NavbarProps) {
                 activeRole === 'admin'
                   ? '/admin/locations'
                   : activeRole === 'tech'
-                    ? '/technician/work'
+                    ? '/technician/calendar'
                     : '/users/userpage?tab=create'
               }
               aria-label={
@@ -326,7 +326,7 @@ function Navbar({ variant, children }: NavbarProps) {
               {activeRole === 'admin' ? (
                 <MapPin size={21} />
               ) : activeRole === 'tech' ? (
-                <Wrench size={20} />
+                <CalendarDays size={20} />
               ) : (
                 <Plus size={22} strokeWidth={2.5} />
               )}
